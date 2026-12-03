@@ -161,3 +161,7 @@ Only run it if you are comfortable with those behaviors and with the packages li
 | [`Brewfile.docker`](Brewfile.docker) | Rancher Desktop (optional) |
 
 Questions or improvements: [open an issue](https://github.com/Lumunix/Computer-Setup/issues) or send a pull request.
+
+## License
+
+Released under the [MIT License](LICENSE).
