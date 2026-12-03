@@ -1,8 +1,8 @@
 # Computer-Setup
 
-One bash script plus two [Homebrew Bundle](https://github.com/Homebrew/homebrew-bundle) files to set up a **new or freshly reset Mac** with a small, opinionated dev stack: Xcode Command Line Tools, Homebrew, common CLI tools, a code editor, optional local Docker, and the OpenHands CLI.
+One bash script plus a [Homebrew Bundle](https://github.com/Homebrew/homebrew-bundle) [`Brewfile`](Brewfile) to set up a **new or freshly reset Mac** with a small, opinionated dev stack: Xcode Command Line Tools, Homebrew, common CLI tools, a code editor, local Docker (Rancher Desktop), and the OpenHands CLI.
 
-You do not need to know the author or trust this repo blindly—treat it like any bootstrap you run on your machine: skim [`setup.sh`](setup.sh), fork and edit the Brewfiles if you want different packages, then run it.
+You do not need to know the author or trust this repo blindly—treat it like any bootstrap you run on your machine: skim [`setup.sh`](setup.sh), fork and edit the Brewfile if you want different packages, then run it.
 
 ## Who this is for
 
@@ -46,21 +46,11 @@ bash setup.sh
 tmpdir=$(mktemp -d) && curl -fsSL https://github.com/Lumunix/Computer-Setup/archive/refs/heads/main.tar.gz | tar xz -C "$tmpdir" && bash "$tmpdir/Computer-Setup-main/setup.sh"
 ```
 
-The script resolves `Brewfile` and `Brewfile.docker` from its own directory, so it does not matter where the temp folder lives.
-
-### Skip Docker (Rancher Desktop)
-
-```bash
-./setup.sh --no-docker
-# equivalent:
-NO_DOCKER=1 ./setup.sh
-```
-
-See [`setup.sh --help`](setup.sh) for options.
+The script resolves `Brewfile` from its own directory, so it does not matter where the temp folder lives.
 
 ## What gets installed
 
-The script runs in order: **Xcode CLT** → **Homebrew** → **`brew bundle`** from [`Brewfile`](Brewfile) → optional [`Brewfile.docker`](Brewfile.docker) → **OpenHands** via `uv`.
+The script runs in order: **Xcode CLT** → **Homebrew** → **`brew bundle`** from [`Brewfile`](Brewfile) → **OpenHands** via `uv`.
 
 | Item | Source | Notes |
 |------|--------|--------|
@@ -71,7 +61,7 @@ The script runs in order: **Xcode CLT** → **Homebrew** → **`brew bundle`** f
 | [uv](https://docs.astral.sh/uv/) | `Brewfile` | Used to install OpenHands and manage Python tool envs. |
 | [OpenCode](https://opencode.ai) | `Brewfile` | CLI; run `opencode auth login` after setup. |
 | [VSCodium](https://vscodium.com/) | `Brewfile` (cask) | GUI editor. |
-| [Rancher Desktop](https://rancherdesktop.io/) | `Brewfile.docker` (cask) | Local Docker/Kubernetes; **omitted** with `--no-docker`. |
+| [Rancher Desktop](https://rancherdesktop.io/) | `Brewfile` (cask) | Local Docker/Kubernetes for `openhands serve`. |
 | [OpenHands CLI](https://github.com/All-Hands-AI/OpenHands) | `uv tool install openhands --python 3.12 --with authlib` | Separate from the Brewfile; includes **authlib** for auth-related features. |
 
 Package names and versions follow Homebrew and PyPI at install time. Look up formulae and casks on [formulae.brew.sh](https://formulae.brew.sh/).
@@ -94,14 +84,14 @@ Safe to re-run. The script checks for existing CLT, Homebrew, the `brew shellenv
    `opencode auth login`
 2. **OpenHands** — run once and follow the prompts for provider, model, and API key:  
    `openhands`
-3. **Rancher Desktop** (if installed) — open the app once so the Docker engine is ready for `openhands serve`:  
+3. **Rancher Desktop** — open the app once so the Docker engine is ready for `openhands serve`:  
    `open -a "Rancher Desktop"`
 4. **Shell** — open a **new terminal window** or run `source ~/.zprofile` so `brew` and `uv` tools are on your `PATH` in every session.
 
 ## Customize (fork and edit)
 
 1. [Fork](https://github.com/Lumunix/Computer-Setup/fork) this repository (or maintain your own copy).
-2. Edit [`Brewfile`](Brewfile) for CLI tools and apps, and [`Brewfile.docker`](Brewfile.docker) for Docker-related casks.
+2. Edit [`Brewfile`](Brewfile) for CLI tools, apps, and casks (including Rancher Desktop if you keep it).
 3. Run `./setup.sh` again from your clone.
 
 Example Brewfile entries:
@@ -128,10 +118,9 @@ cask "rectangle"
 There is no uninstall script. Remove pieces you do not want manually:
 
 ```bash
-# Homebrew packages from this repo’s Brewfiles (adjust if you added more)
+# Homebrew packages from this repo’s Brewfile (adjust if you added more)
 brew uninstall git gh uv opencode
-brew uninstall --cask vscodium
-brew uninstall --cask rancher   # if you installed Docker
+brew uninstall --cask vscodium rancher
 
 # OpenHands CLI
 uv tool uninstall openhands
@@ -147,18 +136,17 @@ Xcode Command Line Tools are optional to remove and are shared by many developer
 
 - Invokes Apple’s `xcode-select --install` and waits for CLT.
 - Downloads and runs Homebrew’s **official** install script from `raw.githubusercontent.com/Homebrew/install`.
-- Runs `brew bundle` against the Brewfiles in this repository.
+- Runs `brew bundle` against [`Brewfile`](Brewfile) in this repository.
 - Runs `uv tool install` for OpenHands from PyPI with Python 3.12 and the `authlib` extra.
 
-Only run it if you are comfortable with those behaviors and with the packages listed in [`Brewfile`](Brewfile) and [`Brewfile.docker`](Brewfile.docker). Pin or fork the repo if you need a fixed revision instead of tracking `main`.
+Only run it if you are comfortable with those behaviors and with the packages listed in [`Brewfile`](Brewfile). Pin or fork the repo if you need a fixed revision instead of tracking `main`.
 
 ## Repository layout
 
 | File | Role |
 |------|------|
 | [`setup.sh`](setup.sh) | Main bootstrap script |
-| [`Brewfile`](Brewfile) | Core CLI tools and VSCodium |
-| [`Brewfile.docker`](Brewfile.docker) | Rancher Desktop (optional) |
+| [`Brewfile`](Brewfile) | CLI tools, VSCodium, and Rancher Desktop |
 
 Questions or improvements: [open an issue](https://github.com/Lumunix/Computer-Setup/issues) or send a pull request.
 

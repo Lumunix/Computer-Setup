@@ -6,3 +6,6 @@ brew "opencode"
 
 # Apps
 cask "vscodium"
+
+# Docker runtime for `openhands serve`
+cask "rancher"

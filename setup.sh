@@ -4,45 +4,25 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZPROFILE="${HOME}/.zprofile"
-NO_DOCKER_FLAG=0
 
 usage() {
   cat <<'HELP'
-Usage: ./setup.sh [--no-docker]
+Usage: ./setup.sh
 
 Idempotent Mac setup: Xcode Command Line Tools, Homebrew, and the
-packages in Brewfile. Rancher Desktop (Docker, for `openhands serve`)
-is installed from Brewfile.docker unless skipped.
+packages in Brewfile (including Rancher Desktop for Docker / openhands serve).
 
 Options:
-  --no-docker   Skip Rancher Desktop (same as NO_DOCKER=1)
   -h, --help    Show this help
-
-Environment:
-  NO_DOCKER=1   Skip Rancher Desktop
 HELP
-}
-
-is_truthy() {
-  case "${1:-}" in
-    1|true|TRUE|yes|YES|on|ON) return 0 ;;
-    *) return 1 ;;
-  esac
 }
 
 log() {
   printf '==> %s\n' "$*"
 }
 
-if is_truthy "${NO_DOCKER:-}"; then
-  NO_DOCKER_FLAG=1
-fi
-
 for arg in "$@"; do
   case "$arg" in
-    --no-docker)
-      NO_DOCKER_FLAG=1
-      ;;
     -h|--help)
       usage
       exit 0
@@ -191,33 +171,17 @@ Next steps:
        opencode auth login
   2. Run OpenHands once to pick a provider, model, and API key:
        openhands
-  3. If Rancher Desktop was installed, open it once so Docker is ready
-     for `openhands serve`:
+  3. Open Rancher Desktop once so Docker is ready for `openhands serve`:
        open -a "Rancher Desktop"
 
 If this is a new terminal session, open a new window (or `source ~/.zprofile`)
 so brew and uv tools are on your PATH.
 NEXT
-
-  if (( NO_DOCKER_FLAG == 1 )); then
-    cat <<'NEXT'
-
-Rancher Desktop was skipped (--no-docker / NO_DOCKER). To install it later:
-  brew bundle --file Brewfile.docker
-NEXT
-  fi
 }
 
 log "Starting Mac setup (arch: $(uname -m))"
 install_xcode_clt
 install_homebrew
 brew_bundle_file "${SCRIPT_DIR}/Brewfile"
-
-if (( NO_DOCKER_FLAG == 1 )); then
-  log "Skipping Rancher Desktop (--no-docker / NO_DOCKER)"
-else
-  brew_bundle_file "${SCRIPT_DIR}/Brewfile.docker"
-fi
-
 install_openhands
 print_next_steps
