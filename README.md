@@ -22,9 +22,19 @@ You do not need to know the author or trust this repo blindly—treat it like an
 
 ## Quick start
 
-### Clone and run (recommended)
+### One-liner (recommended)
 
-Uses `git` from this repo (after CLT). On a **brand-new Mac**, the first `git` use often triggers the **Xcode Command Line Tools** dialog—the script will also install CLT if they are still missing, so expect one GUI step early on.
+`curl` and `tar` are built into macOS, so you can start **without `git` and without Xcode Command Line Tools already installed**. The command below downloads this repository as a tarball into a temporary directory and runs `setup.sh` from the extracted tree. GitHub’s archive does not always mark `setup.sh` executable, so the one-liner invokes it with `bash`:
+
+```bash
+tmpdir=$(mktemp -d) && curl -fsSL https://github.com/Lumunix/Computer-Setup/archive/refs/heads/main.tar.gz | tar xz -C "$tmpdir" && bash "$tmpdir/Computer-Setup-main/setup.sh"
+```
+
+`setup.sh` locates [`Brewfile`](Brewfile) beside itself; you can remove the temp folder after a successful run. The script will still install Command Line Tools and the rest of the stack when it runs—that timing is intentional so you are not blocked by a `git`/CLT dialog before bootstrap begins.
+
+### Prefer to inspect first / want to customize? Clone it
+
+For a persistent checkout, a pinned revision, or editing [`Brewfile`](Brewfile) before you run anything:
 
 ```bash
 git clone https://github.com/Lumunix/Computer-Setup.git
@@ -32,21 +42,9 @@ cd Computer-Setup
 ./setup.sh
 ```
 
-If `./setup.sh` is “permission denied” (unusual with `git clone`, common with a tarball—see below), run:
+On a **brand-new Mac**, the first `git` use often triggers the **Xcode Command Line Tools** dialog before the clone finishes; `setup.sh` will also install CLT if they are still missing afterward.
 
-```bash
-bash setup.sh
-```
-
-### One-liner without `git` (tarball)
-
-`curl` is built into macOS, so you can download the repository without cloning. GitHub’s tarball does **not** always preserve the executable bit on `setup.sh`, so this one-liner runs it with `bash`:
-
-```bash
-tmpdir=$(mktemp -d) && curl -fsSL https://github.com/Lumunix/Computer-Setup/archive/refs/heads/main.tar.gz | tar xz -C "$tmpdir" && bash "$tmpdir/Computer-Setup-main/setup.sh"
-```
-
-The script resolves `Brewfile` from its own directory, so it does not matter where the temp folder lives.
+If `./setup.sh` is “permission denied”, run `bash setup.sh`.
 
 ## What gets installed
 
@@ -110,7 +108,7 @@ cask "rectangle"
 | **`openhands: command not found`** | Ensure `~/.local/bin` is on `PATH` (re-run setup or `uv tool update-shell`), then open a new shell. |
 | **Gatekeeper / “app can’t be opened”** for VSCodium or Rancher Desktop | Open **System Settings → Privacy & Security** and allow the app, or right‑click the app → **Open** once. |
 | **OpenHands auth / OAuth errors** | This repo installs OpenHands with `--with authlib`. If you installed OpenHands elsewhere without authlib, align with: `uv tool install openhands --python 3.12 --with authlib`. |
-| **Tarball one-liner: permission denied on `./setup.sh`** | Use `bash …/setup.sh` as in the one-liner above. |
+| **Permission denied on `./setup.sh`** (after `git clone`) | Run `bash setup.sh`, or use the [one-liner](#one-liner-recommended) which already does. |
 | **Homebrew install fails** | Check network, disk space, and admin rights; see [Homebrew’s documentation](https://docs.brew.sh/Installation). |
 
 ## Uninstalling
@@ -132,7 +130,7 @@ Xcode Command Line Tools are optional to remove and are shared by many developer
 
 ## Security
 
-**Read [`setup.sh`](setup.sh) before you run it.** It is short, linear bash with no obfuscation. In summary it:
+**Read [`setup.sh`](setup.sh) before you run it**—or review it [on GitHub](https://github.com/Lumunix/Computer-Setup/blob/main/setup.sh) without downloading anything. If you want a local tree to read every file first, use the [clone path](#prefer-to-inspect-first--want-to-customize-clone-it) instead of the one-liner. The script is short, linear bash with no obfuscation. In summary it:
 
 - Invokes Apple’s `xcode-select --install` and waits for CLT.
 - Downloads and runs Homebrew’s **official** install script from `raw.githubusercontent.com/Homebrew/install`.
