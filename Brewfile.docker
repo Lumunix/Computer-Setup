@@ -1,0 +1,2 @@
+# Docker runtime for `openhands serve`
+cask "rancher"
